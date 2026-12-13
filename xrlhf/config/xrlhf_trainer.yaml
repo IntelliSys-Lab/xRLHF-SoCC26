@@ -1,0 +1,48 @@
+# VERL's ppo_trainer config plus the xRLHF block. Default layout: 8 GPUs on one node, the
+# learner (and the co-located actor) on 2 GPUs, three standalone TP-2 actors on the other 6.
+
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+trainer:
+  nnodes: 1
+  n_gpus_per_node: 2
+  v1:
+    # xRLHF runs inside VERL's synchronous trainer
+    trainer_mode: sync
+    sampler:
+      # VERL polls for finished samples every 2 s by default, which would quantise step times
+      poll_interval: 0.05
+
+actor_rollout_ref:
+  rollout:
+    name: vllm
+    # standalone actors; 0 disables them (only the co-located actor)
+    nnodes: 1
+    n_gpus_per_node: 6
+    tensor_model_parallel_size: 2
+    checkpoint_engine:
+      # VERL's engine over vLLM's NCCL weight transfer (the verl system); the xrlhf system
+      # replaces it with xrlhf_nccl (xrlhf/runtime/weights.py)
+      backend: vllm_nccl
+    agent:
+      default_agent_loop: xrlhf_single_turn
+      # null: xrlhf.train fills in the packaged xrlhf/config/agent_loop.yaml
+      agent_loop_config_path: null
+
+xrlhf:
+  # xrlhf | verl (the paper's baseline)
+  system: xrlhf
+  time_weight: 0.7
+  cut_threshold: 0.7
+  ewma_window: 1
+  min_actors: 1
+  max_actors: 4
+  static_num_actors: 3
+  profile_path: null
+  trace_dir: null

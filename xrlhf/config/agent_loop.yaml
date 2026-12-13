@@ -1,0 +1,2 @@
+- name: xrlhf_single_turn
+  _target_: xrlhf.runtime.agent_loop.XRLHFSingleTurnAgentLoop

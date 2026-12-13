@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xrlhf"
+version = "0.1.0"
+description = "xRLHF as an out-of-tree plugin for VERL v0.10.0: prompt assignment, deduplicated prefill, actor scaling and locality-aware placement"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+# The runtime needs verl==0.10.0 (with vllm 0.34.0, ray, torch); it is not listed here so that
+# the scheduler package and its unit tests install anywhere.
+dependencies = []
+
+[project.optional-dependencies]
+runtime = ["verl==0.10.0"]
+test = ["pytest>=7"]
+# scripts/plot.py, and scripts/compare.py --equal-lengths
+plot = ["matplotlib>=3.7", "numpy"]
+
+[tool.setuptools.packages.find]
+include = ["xrlhf*"]
+
+[tool.setuptools.package-data]
+xrlhf = ["config/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
